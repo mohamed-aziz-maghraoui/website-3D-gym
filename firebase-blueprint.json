@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private member profile and selected membership tier for an authenticated Copperline Gym user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Member display name from Google Sign-In.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Private verified member email address (PII, owner-read only).",
+          "maxLength": 254
+        },
+        "selectedPlan": {
+          "type": "string",
+          "description": "Preferred Copperline Gym membership tier.",
+          "enum": ["none", "core", "pro", "elite"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "selectedPlan", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "A member-requested free trial, gym floor tour, or Strength Zone coaching session.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of session requested.",
+          "enum": ["trial", "tour", "coach"]
+        },
+        "plan": {
+          "type": "string",
+          "description": "Membership tier associated with this booking.",
+          "enum": ["core", "pro", "elite"]
+        },
+        "preferredDate": {
+          "type": "string",
+          "description": "Requested date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional training goals or timing notes.",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "description": "Booking lifecycle status; cancelled is terminal for clients.",
+          "enum": ["pending", "confirmed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["userId", "type", "plan", "preferredDate", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private member profile documents containing PII (email) and chosen membership tier. Strictly owner-only read/write."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Member-owned free trial, tour, and coaching bookings. Scoped strictly to resource.data.userId == request.auth.uid."
+    }
+  }
+}

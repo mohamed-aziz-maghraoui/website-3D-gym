@@ -1,0 +1,6 @@
+{
+  "name": "Copperline Gym",
+  "description": "Scroll-driven 3D gym fly-through hero for Copperline Gym featuring perspective hanging signs, frosted glass strength zone and membership cards, and frame-exact video scrubbing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
